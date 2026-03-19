@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>تهنئة عيد الفطر - علي عماد &محمود علي</title>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa&display=swap" rel="stylesheet">
+
+<style>
+body{
+  margin:0;
+  font-family:'Aref Ruqaa', Tahoma;
+  text-align:center;
+  background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+}
+
+.container{
+  background:rgba(255,255,255,0.1);
+  backdrop-filter:blur(15px);
+  padding:40px 25px;
+  border-radius:20px;
+  width:90%;
+  max-width:350px;
+}
+
+p{color:#fff;}
+
+input{
+  width:100%;
+  padding:14px;
+  font-size:20px;
+  border-radius:12px;
+  border:none;
+  margin-top:15px;
+  text-align:center;
+}
+
+button{
+  margin-top:20px;
+  padding:12px 30px;
+  font-size:18px;
+  background:gold;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  transition: all 0.3s;
+}
+
+button:hover{
+  background:#ffed4a;
+  transform: scale(1.05);
+}
+
+#count{
+  font-size:50px;
+  color:white;
+  margin-top:15px;
+  font-weight:bold;
+}
+
+#message{
+  display:none;
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:85%;
+  max-width:500px;
+  padding:30px;
+  border-radius:20px;
+  background:rgba(0,0,0,0.7);
+  color:white;
+  font-size:28px;
+  border:2px solid gold;
+  animation: bounceIn 1s ease-out;
+}
+
+@keyframes bounceIn {
+  0% { transform: translate(-50%,-50%) scale(0.3); opacity: 0; }
+  50% { transform: translate(-50%,-50%) scale(1.05); }
+  70% { transform: translate(-50%,-50%) scale(0.9); }
+  100% { transform: translate(-50%,-50%) scale(1); opacity: 1; }
+}
+
+.gold-name{
+  font-size:55px;
+  background:linear-gradient(90deg,#ffd700,#fff,#ffd700);
+  -webkit-background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.star{
+  position:absolute;
+  color:white;
+  animation:twinkle 2s infinite;
+  font-size: 20px;
+}
+
+@keyframes twinkle{
+  0%,100%{opacity:0.3; transform: scale(1);}
+  50%{opacity:1; transform: scale(1.2);}
+}
+
+.moon{
+  position:absolute;
+  top:30px;
+  right:30px;
+  font-size:70px;
+  animation: moonGlow 3s ease-in-out infinite alternate;
+}
+
+@keyframes moonGlow {
+  from { filter: drop-shadow(0 0 10px #ffd700); }
+  to { filter: drop-shadow(0 0 25px #ffd700); }
+}
+
+.controls{
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  color: white;
+  font-size: 14px;
+}
+
+button.stop-btn{
+  background: #ff4444;
+  color: white;
+  padding: 8px 15px;
+  font-size: 14px;
+  margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="start-screen">
+  <p>اكتب اسمك و ما عليك بالباقي 🎉</p>
+  <input type="text" id="user-name" placeholder="ادخل اسمك هنا">
+  <button onclick="startShow()">ابدأ العرض 🎵 هل وياهلا</button>
+  <div id="count"></div>
+</div>
+
+<div id="message"></div>
+
+<!-- أغنية هل وياهلا - عيد الفطر -->
+<audio id="eid-song" loop preload="auto">
+  <source src="eid-song.mp3" type="audio/wav">
+  <!-- بديل مؤقت - ستحتاج لتحميل ملف eid-song.mp3 -->
+  <source src="downloads/eid-song.mp3" type="audio/mpeg">
+  <p>متصفحك لا يدعم تشغيل الصوت. يرجى استخدام متصفح حديث.</p>
+</audio>
+
+<!-- أزرار التحكم -->
+<div class="controls">
+  <button onclick="toggleMusic()" id="music-btn">🔇 إيقاف الموسيقى</button>
+  <button class="stop-btn" onclick="stopShow()">⏹️ إيقاف العرض</button>
+</div>
+
+<script>
+let started = false;
+let song = null;
+let countdownInterval = null;
+
+function startShow(){
+  if(started) return;
+  started = true;
+
+  let name = document.getElementById("user-name").value.trim();
+  if(name == ""){
+    alert("اكتب اسمك الأول 😊");
+    started = false;
+    return;
+  }
+
+  song = document.getElementById("eid-song");
+
+  // تشغيل الأغنية مع معالجة سياسة autoplay
+  playMusic();
+
+  let num = 3;
+  let countDiv = document.getElementById("count");
+
+  countdownInterval = setInterval(function(){
+    countDiv.innerHTML = num;
+    num--;
+
+    if(num < 0){
+      clearInterval(countdownInterval);
+      
+      document.getElementById("start-screen").style.display = "none";
+
+      setTimeout(() => {
+        let msg = "يهنئ محمود علي&علي عماد <br><span class='gold-name'>" + name + "</span><br>";
+        msg += "بمناسبة عيد الفطر المبارك<br>";
+        msg += "🌙 العيد هل وياهلا 🎉<br>";
+        msg += "كل عام وأنتم بخير 💝<br>";
+        msg += "<span style='font-size:20px;'>العيدية فين؟ <br>😄</span>";
+
+        let messageBox = document.getElementById("message");
+        messageBox.innerHTML = msg;
+        messageBox.style.display = "block";
+
+        createMoon();
+        createStars(60);
+      }, 800);
+    }
+  }, 1000);
+}
+
+function playMusic() {
+  song.play().then(() => {
+    document.getElementById("music-btn").innerHTML = "🔊 تشغيل الموسيقى";
+    document.getElementById("music-btn").onclick = pauseMusic;
+  }).catch((error) => {
+    console.log("Autoplay prevented:", error);
+    // إضافة نصيحة للمستخدم
+    document.body.addEventListener("click", function enableMusic() {
+      song.play();
+      document.getElementById("music-btn").innerHTML = "🔊 تشغيل الموسيقى";
+      document.getElementById("music-btn").onclick = pauseMusic;
+      document.body.removeEventListener("click", enableMusic);
+    }, { once: true });
+  });
+}
+
+function toggleMusic() {
+  if (song.paused) {
+    playMusic();
+  } else {
+    pauseMusic();
+  }
+}
+
+function pauseMusic() {
+  song.pause();
+  document.getElementById("music-btn").innerHTML = "🔇 تشغيل الموسيقى";
+  document.getElementById("music-btn").onclick = playMusic;
+}
+
+function stopShow() {
+  if (countdownInterval) clearInterval(countdownInterval);
+  if (song) song.pause();
+  document.getElementById("start-screen").style.display = "flex";
+  document.getElementById("message").style.display = "none";
+  document.querySelectorAll('.star, .moon').forEach(el => el.remove());
+  document.getElementById("count").innerHTML = "";
+  document.getElementById("user-name").value = "";
+  started = false;
+  document.getElementById("music-btn").innerHTML = "🔇 إيقاف الموسيقى";
+}
+
+// تشغيل الموسيقى عند النقر الأول
+document.addEventListener('click', function init() {
+  playMusic();
+  document.removeEventListener('click', init);
+}, { once: true });
+</script>
+
+</body>
+</html>
